@@ -53,34 +53,14 @@ while true; do
     valid_port "$relay_port" || continue
     relay_port=$((10#$relay_port))
 
-    (( relay_port < 65535 )) || continue
+    relay_stop_port=$((relay_port + 10))
+
+    (( relay_stop_port <= 65535 )) || continue
+
     port_available "$relay_port" || continue
+    port_available "$relay_stop_port" || continue
 
-    stop_ports=()
-
-    for ((offset = 1; offset <= 1000; offset++)); do
-        candidate=$((relay_port + offset))
-
-        (( candidate <= 65535 )) || break
-        stop_ports+=("$candidate")
-    done
-
-    relay_stop_port=""
-
-    while ((${#stop_ports[@]} > 0)); do
-        index=$((RANDOM % ${#stop_ports[@]}))
-        candidate="${stop_ports[$index]}"
-
-        if port_available "$candidate"; then
-            relay_stop_port="$candidate"
-            break
-        fi
-
-        unset 'stop_ports[index]'
-        stop_ports=("${stop_ports[@]}")
-    done
-
-    [[ -n "$relay_stop_port" ]] && break
+    break
 done
 
 while true; do
